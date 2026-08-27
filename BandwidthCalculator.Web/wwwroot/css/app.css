@@ -1,88 +1,25 @@
+/* App tokens. These are domain colours - the support-icon fills and the
+   validation states - plus one alias for the configuration panel ground.
+   They are not design-system colours, so they live here. Everything else
+   comes from keel, and nothing here redeclares a keel token. */
 :root {
-    color-scheme: light dark;
-    --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --canvas: #ffffff;
-    --surface-subtle: #f5f5f7;
-    --surface-panel: #ffffff;
-    --surface-selected: #e9f9ee;
-    --surface-disabled: #ebebef;
-    --surface-hover: #ebebef;
-    --surface-group: #f5f5f7;
-    --surface-header: rgba(255, 255, 255, 0.72);
-    --surface-configuration: var(--surface-group);
-    --ink: #1d1d1f;
-    --ink-soft: #6e6e73;
-    --muted: #86868b;
-    --field-label: #6e6e73;
-    --border: #dededf;
-    --border-strong: #c8c8ce;
-    --border-hover: #b0b0b8;
-    --brand-border: #c8c8ce;
-    --blue: #0b5fff;
-    --blue-action: #0b5fff;
-    --blue-action-hover: #094ad1;
-    --primary-ink: #ffffff;
-    --cyan: #1fa855;
-    --green: #1fa855;
-    --red: #d92d20;
-    --dsc: #0766dc;
+    --surface-configuration: var(--surface-subtle);
     --support-native-fill: #16843b;
     --support-dsc-fill: #0766dc;
     --support-unsupported-stroke: #d92d20;
-    --focus: #0b5fff;
     --error-border: #efb8b2;
     --error-ink: #8f1d13;
     --error-surface: #fff7f6;
-    --loading-track: #ebebef;
-    --radius-sm: 10px;
-    --radius: 12px;
-    --radius-xl: 18px;
-    --shadow-focus: 0 0 0 3px #ecf2ff;
-    --shadow-overlay: 0 8px 24px rgb(11 11 12 / 10%), 0 2px 6px rgb(11 11 12 / 4%);
-    --duration-fast: 0.14s;
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     font-family: var(--font-sans);
     font-synthesis: none;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --canvas: #181a1b;
-        --surface-subtle: #1c1e1f;
-        --surface-panel: #1e2021;
-        --surface-selected: rgb(48 209 88 / 16%);
-        --surface-disabled: #232628;
-        --surface-hover: #232628;
-        --surface-group: #1c1e1f;
-        --surface-header: rgba(24, 26, 27, 0.72);
-        --surface-configuration: var(--surface-group);
-        --ink: #d5d1cc;
-        --ink-soft: #a2998d;
-        --muted: #7e776c;
-        --field-label: #a2998d;
-        --border: #393e40;
-        --border-strong: #4a4f51;
-        --border-hover: #5c6164;
-        --brand-border: #4a4f51;
-        --blue: #3b78ff;
-        --blue-action: #3b78ff;
-        --blue-action-hover: #5e92ff;
-        --primary-ink: #ffffff;
-        --cyan: #30d158;
-        --green: #30d158;
-        --red: #ff8178;
-        --dsc: #78b7ff;
-        --support-native-fill: #16843b;
-        --support-dsc-fill: #0766dc;
         --support-unsupported-stroke: #d24c43;
-        --focus: #3b78ff;
         --error-border: #7f3e3b;
         --error-ink: #ffaaa4;
         --error-surface: #2a171a;
-        --loading-track: #232628;
-        --shadow-focus: 0 0 0 3px rgb(59 120 255 / 18%);
-        --shadow-overlay: 0 10px 30px rgb(0 0 0 / 50%), 0 3px 8px rgb(0 0 0 / 40%);
     }
 }
 
@@ -94,7 +31,7 @@ html {
     min-width: 320px;
     max-width: 100%;
     overflow-x: clip;
-    background: var(--canvas);
+    background: var(--surface-base);
 }
 
 body {
@@ -103,8 +40,8 @@ body {
     min-height: 100vh;
     margin: 0;
     overflow-x: clip;
-    background: var(--canvas);
-    color: var(--ink);
+    background: var(--surface-base);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.45;
@@ -142,12 +79,12 @@ input[type="checkbox"] {
 button:focus-visible,
 summary:focus-visible,
 a:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
 a {
-    color: var(--blue);
+    color: var(--accent);
 }
 
 .noscript-page {
@@ -161,8 +98,8 @@ a {
     width: min(100%, 720px);
     padding: clamp(28px, 6vw, 56px);
     border-radius: var(--radius-xl);
-    background: var(--surface-panel);
-    box-shadow: var(--shadow-overlay);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-lg);
 }
 
 .noscript-mark {
@@ -172,7 +109,7 @@ a {
 
 .noscript-eyebrow {
     margin: 24px 0 8px;
-    color: var(--blue);
+    color: var(--accent);
     font: 600 0.76rem/1.2 var(--font-mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -192,7 +129,7 @@ a {
 
 .noscript-card p,
 .noscript-card li {
-    color: var(--ink-soft);
+    color: var(--text-secondary);
     font-size: 1rem;
     line-height: 1.65;
 }
@@ -206,7 +143,7 @@ a {
 
 .noscript-card a,
 .site-home-link {
-    color: var(--blue);
+    color: var(--accent);
     font-weight: 600;
     text-decoration: none;
 }
@@ -225,7 +162,7 @@ a {
 }
 
 .site-footer {
-    background: var(--surface-group);
+    background: var(--surface-subtle);
 }
 
 .site-footer-inner {
@@ -259,7 +196,7 @@ a {
     top: 0;
     z-index: 100;
     width: 100%;
-    background: var(--surface-header);
+    background: var(--surface-overlay);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
@@ -282,13 +219,13 @@ a {
 .brand-mark {
     width: 38px;
     height: 38px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     object-fit: cover;
 }
 
 .app-header h1 {
     margin: 0;
-    color: var(--ink);
+    color: var(--text-primary);
     font-size: clamp(1.6rem, 2.3vw, 2.05rem);
     font-weight: 700;
     letter-spacing: -0.035em;
@@ -301,7 +238,7 @@ a {
 
 .app-header p {
     margin: 3px 0 0;
-    color: var(--ink-soft);
+    color: var(--text-secondary);
     font-size: 0.84rem;
 }
 
@@ -379,7 +316,7 @@ a {
 .field legend,
 .field-label label,
 .field-label .label-text {
-    color: var(--field-label);
+    color: var(--text-secondary);
     font-size: 0.8rem;
     font-weight: 500;
 }
@@ -398,12 +335,12 @@ a {
     min-height: 44px;
     padding: 9px 12px;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     outline: none;
-    background-color: var(--canvas);
-    color: var(--ink);
+    background-color: var(--surface-base);
+    color: var(--text-primary);
     font-size: 0.95rem;
-    transition: background-color var(--duration-fast) var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .timing-standard-field {
@@ -428,12 +365,12 @@ a {
 
 .control:hover:not(:disabled) {
     border-color: transparent;
-    background-color: var(--surface-hover);
+    background-color: var(--surface-sunken);
 }
 
 .control:focus {
     border-color: transparent;
-    background-color: var(--surface-hover);
+    background-color: var(--surface-sunken);
     box-shadow: none;
 }
 
@@ -459,11 +396,11 @@ a {
     gap: 12px;
     padding: 9px 12px;
     border: 0;
-    border-radius: var(--radius-sm);
-    background-color: var(--canvas);
-    color: var(--ink);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-base);
+    color: var(--text-primary);
     text-align: left;
-    transition: background-color var(--duration-fast) var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .preset-select-trigger:hover,
@@ -473,7 +410,7 @@ a {
 .styled-select-trigger:focus,
 .styled-select-trigger:focus-visible {
     outline: 0;
-    background-color: var(--surface-hover);
+    background-color: var(--surface-sunken);
 }
 
 .preset-select-trigger > span,
@@ -503,7 +440,7 @@ a {
     display: inline-grid;
     width: 0.7rem;
     place-items: center;
-    color: var(--muted);
+    color: var(--text-tertiary);
     line-height: 1;
 }
 
@@ -534,7 +471,7 @@ a {
     height: 16px;
     flex: 0 0 auto;
     fill: none;
-    stroke: var(--muted);
+    stroke: var(--text-tertiary);
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.5;
@@ -560,8 +497,8 @@ a {
     padding: 7px;
     border: 0;
     border-radius: 10px;
-    background-color: var(--surface-panel);
-    box-shadow: var(--shadow-overlay);
+    background-color: var(--surface-card);
+    box-shadow: var(--shadow-lg);
     overscroll-behavior: contain;
 }
 
@@ -573,7 +510,7 @@ a {
     border: 0;
     border-radius: 6px;
     background-color: transparent;
-    color: var(--ink);
+    color: var(--text-primary);
     line-height: 1.35;
     text-align: left;
 }
@@ -603,26 +540,26 @@ a {
 .styled-select-option:focus,
 .styled-select-option:focus-visible {
     outline: 0;
-    background-color: var(--surface-hover);
+    background-color: var(--surface-sunken);
 }
 
 .preset-select-option[aria-selected="true"],
 .styled-select-option[aria-selected="true"] {
-    background-color: color-mix(in srgb, var(--blue) 12%, var(--surface-panel));
+    background-color: color-mix(in srgb, var(--accent) 12%, var(--surface-card));
 }
 
 .preset-select-option[aria-selected="true"]:hover,
 .preset-select-option[aria-selected="true"]:focus,
 .styled-select-option[aria-selected="true"]:hover,
 .styled-select-option[aria-selected="true"]:focus {
-    background-color: color-mix(in srgb, var(--blue) 17%, var(--surface-panel));
+    background-color: color-mix(in srgb, var(--accent) 17%, var(--surface-card));
 }
 
 .styled-select-trigger:disabled,
 fieldset:disabled .styled-select-trigger {
     cursor: not-allowed;
-    color: var(--muted);
-    background-color: var(--surface-disabled);
+    color: var(--text-tertiary);
+    background-color: var(--surface-sunken);
 }
 
 .control-with-select-unit .styled-select-trigger > span {
@@ -649,7 +586,7 @@ fieldset:disabled .styled-select-trigger {
     gap: 8px;
     padding: 9px 11px 9px 0;
     border-radius: 0;
-    color: var(--muted);
+    color: var(--text-tertiary);
     background: transparent;
     font-size: 0.86rem;
 }
@@ -677,8 +614,8 @@ fieldset:disabled .styled-select-trigger {
 fieldset:disabled .control {
     cursor: not-allowed;
     opacity: 1;
-    color: var(--muted);
-    background-color: var(--surface-disabled);
+    color: var(--text-tertiary);
+    background-color: var(--surface-sunken);
 }
 
 fieldset:disabled .check-field {
@@ -716,7 +653,7 @@ fieldset:disabled .check-field {
     position: absolute;
     top: 50%;
     right: 12px;
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-size: 0.86rem;
     line-height: 1;
     pointer-events: none;
@@ -728,7 +665,7 @@ fieldset:disabled .check-field {
 }
 
 .field-help {
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-size: 0.78rem;
     line-height: 1.35;
 }
@@ -762,23 +699,23 @@ fieldset:disabled .check-field {
     gap: 0;
     padding-inline: 4px;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background-color: var(--canvas);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-base);
     transition: background-color 140ms ease;
 }
 
 .ratio-control:hover,
 .ratio-control:focus-within {
-    background-color: var(--surface-hover);
+    background-color: var(--surface-sunken);
 }
 
 .ratio-control:has(.control.invalid) {
-    border-color: var(--red);
+    border-color: var(--danger);
 }
 
 .ratio-control > span {
     padding-inline: 1px;
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-weight: 720;
 }
 
@@ -811,21 +748,21 @@ fieldset:disabled .check-field {
     padding: 0;
     border: 0;
     border-radius: 3px;
-    color: var(--muted);
+    color: var(--text-tertiary);
     background: transparent;
     transition: color 120ms ease;
 }
 
 .aspect-lock-button:hover {
-    color: var(--blue);
+    color: var(--accent);
 }
 
 .aspect-lock-button.is-locked {
-    color: var(--blue);
+    color: var(--accent);
 }
 
 .aspect-lock-button.is-locked:hover {
-    color: var(--blue-action-hover);
+    color: var(--accent-hover);
 }
 
 .aspect-lock-button svg {
@@ -870,18 +807,18 @@ fieldset:disabled .check-field {
     gap: 0;
     padding-left: 1px;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background-color: var(--canvas);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-base);
     transition: background-color 140ms ease;
 }
 
 .diagonal-control:hover,
 .diagonal-control:focus-within {
-    background-color: var(--surface-hover);
+    background-color: var(--surface-sunken);
 }
 
 .diagonal-control:has(.control.invalid) {
-    border-color: var(--red);
+    border-color: var(--danger);
 }
 
 .diagonal-control .control {
@@ -914,7 +851,7 @@ fieldset:disabled .check-field {
     margin: -3px 0 2px;
     padding: 10px 12px 9px;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     background: transparent;
 }
 
@@ -926,39 +863,39 @@ fieldset:disabled .check-field {
 }
 
 .screen-current {
-    fill: color-mix(in srgb, var(--blue) 12%, var(--canvas));
-    stroke: var(--blue);
+    fill: color-mix(in srgb, var(--accent) 12%, var(--surface-base));
+    stroke: var(--accent);
     stroke-width: 2;
 }
 
 .screen-reference {
     fill: none;
-    stroke: var(--border-strong);
+    stroke: var(--border-default);
     stroke-dasharray: 5 4;
     stroke-width: 1.4;
 }
 
 .screen-reference-label {
-    fill: var(--muted);
+    fill: var(--text-tertiary);
     font-size: 9px;
     font-weight: 620;
 }
 
 .screen-dimension-line,
 .screen-dimension-tick {
-    stroke: var(--muted);
+    stroke: var(--text-tertiary);
     stroke-width: 1;
 }
 
 .screen-width-label,
 .screen-height-label {
-    fill: var(--muted);
+    fill: var(--text-tertiary);
     font-size: 9px;
     text-anchor: middle;
 }
 
 .screen-name-label {
-    fill: var(--ink);
+    fill: var(--text-primary);
     text-anchor: middle;
     font-size: 12px;
     font-weight: 720;
@@ -969,7 +906,7 @@ fieldset:disabled .check-field {
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px 18px;
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-size: 0.7rem;
 }
 
@@ -985,12 +922,12 @@ fieldset:disabled .check-field {
 }
 
 .current-key {
-    border: 1.5px solid var(--blue);
-    background: color-mix(in srgb, var(--blue) 12%, var(--canvas));
+    border: 1.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-base));
 }
 
 .reference-key {
-    border: 1.5px dashed var(--border-strong);
+    border: 1.5px dashed var(--border-default);
 }
 
 .button {
@@ -1000,10 +937,10 @@ fieldset:disabled .check-field {
     justify-content: center;
     gap: 10px;
     padding: 10px 18px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    color: var(--ink);
-    background: var(--canvas);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    background: var(--surface-base);
     font-size: 0.94rem;
     font-weight: 680;
     transition: background 140ms ease, border-color 140ms ease, transform 100ms ease;
@@ -1019,8 +956,8 @@ fieldset:disabled .check-field {
 }
 
 .button:hover {
-    border-color: var(--border-hover);
-    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    background: var(--surface-sunken);
 }
 
 .button:active {
@@ -1032,21 +969,21 @@ fieldset:disabled .check-field {
     padding: 6px 13px;
     border: 0;
     border-radius: 999px;
-    color: var(--blue);
-    background: color-mix(in srgb, var(--blue) 14%, var(--surface-header));
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-overlay));
     font-size: 0.8rem;
 }
 
 .app-header .header-reset:hover {
     border-color: transparent;
-    background: color-mix(in srgb, var(--blue) 22%, var(--surface-header));
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface-overlay));
 }
 
 .option-panel {
     overflow: visible;
     border: 0;
-    border-radius: var(--radius);
-    background: var(--canvas);
+    border-radius: var(--radius-lg);
+    background: var(--surface-base);
 }
 
 .option-panel summary {
@@ -1055,13 +992,13 @@ fieldset:disabled .check-field {
     align-items: center;
     gap: 12px;
     padding: 13px 16px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     list-style: none;
-    color: var(--ink);
+    color: var(--text-primary);
 }
 
 .option-panel[open] summary {
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .option-panel summary::-webkit-details-marker {
@@ -1084,7 +1021,7 @@ fieldset:disabled .check-field {
 }
 
 .option-panel summary:hover {
-    background: var(--surface-hover);
+    background: var(--surface-sunken);
 }
 
 .option-panel summary span {
@@ -1098,14 +1035,14 @@ fieldset:disabled .check-field {
 }
 
 .option-panel summary em {
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-style: normal;
     font-weight: 520;
 }
 
 .option-panel summary small,
 .check-field small {
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-size: 0.78rem;
     font-weight: 450;
 }
@@ -1113,8 +1050,8 @@ fieldset:disabled .check-field {
 .option-panel-body {
     padding: 16px;
     border: 0;
-    border-radius: 0 0 var(--radius) var(--radius);
-    background: var(--surface-panel);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--surface-card);
 }
 
 .timing-options .option-panel-body {
@@ -1125,7 +1062,7 @@ fieldset:disabled .check-field {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    color: var(--ink-soft);
+    color: var(--text-secondary);
     font-size: 0.88rem;
 }
 
@@ -1133,7 +1070,7 @@ fieldset:disabled .check-field {
     width: 17px;
     height: 17px;
     margin: 0;
-    accent-color: var(--blue);
+    accent-color: var(--accent);
 }
 
 .exact-toggle {
@@ -1158,7 +1095,7 @@ fieldset:disabled .check-field {
 
 .capability-group {
     padding: 17px 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .capability-group:last-child {
@@ -1168,7 +1105,7 @@ fieldset:disabled .check-field {
 
 .capability-group h3 {
     margin: 0 0 12px;
-    color: var(--blue);
+    color: var(--accent);
     font-size: 0.93rem;
     font-weight: 720;
 }
@@ -1191,7 +1128,7 @@ fieldset:disabled .check-field {
 .exact-toggle-row {
     width: 100%;
     align-items: flex-start;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .calculation-error {
@@ -1200,7 +1137,7 @@ fieldset:disabled .check-field {
     gap: 9px;
     padding: 11px 12px;
     border: 1px solid var(--error-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     color: var(--error-ink);
     background: var(--error-surface);
     font-size: 0.84rem;
@@ -1222,7 +1159,7 @@ fieldset:disabled .check-field {
 
 .validation-summary,
 .validation-message {
-    color: var(--red);
+    color: var(--danger);
     font-size: 0.79rem;
 }
 
@@ -1232,7 +1169,7 @@ fieldset:disabled .check-field {
 }
 
 .invalid:not([type="checkbox"]) {
-    border-color: var(--red);
+    border-color: var(--danger);
 }
 
 .ratio-control .control.invalid:not([type="checkbox"]) {
@@ -1267,9 +1204,9 @@ fieldset:disabled .check-field {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    background: var(--surface-panel);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
     box-shadow: 0 1px 2px rgb(11 11 12 / 5%);
 }
 
@@ -1277,7 +1214,7 @@ fieldset:disabled .check-field {
     min-width: 0;
     padding: 18px 14px 16px;
     text-align: center;
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--border-subtle);
 }
 
 .metric:last-child {
@@ -1285,7 +1222,7 @@ fieldset:disabled .check-field {
 }
 
 .metric dt {
-    color: var(--ink);
+    color: var(--text-primary);
     font-size: 0.86rem;
     font-weight: 700;
 }
@@ -1296,7 +1233,7 @@ fieldset:disabled .check-field {
     justify-content: center;
     gap: 5px;
     margin: 8px 0 4px;
-    color: var(--blue);
+    color: var(--accent);
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
 }
@@ -1314,12 +1251,12 @@ fieldset:disabled .check-field {
 }
 
 .metric small {
-    color: var(--muted);
+    color: var(--text-tertiary);
     font-size: 0.73rem;
 }
 
 .metric-accent dd {
-    color: var(--cyan);
+    color: var(--success);
 }
 
 .timing-grid {
@@ -1334,18 +1271,18 @@ fieldset:disabled .check-field {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 16px;
     padding: 7px 0;
-    border-bottom: 1px dotted var(--border-strong);
+    border-bottom: 1px dotted var(--border-default);
 }
 
 .timing-grid dt {
-    color: var(--ink-soft);
+    color: var(--text-secondary);
     font-size: 0.83rem;
     font-weight: 650;
 }
 
 .timing-grid dd {
     margin: 0;
-    color: var(--ink);
+    color: var(--text-primary);
     font-family: var(--font-mono);
     font-size: 0.83rem;
     font-variant-numeric: tabular-nums lining-nums;
@@ -1368,13 +1305,13 @@ fieldset:disabled .check-field {
 .compatibility-group {
     display: block;
     padding: 12px;
-    border-radius: var(--radius);
-    background: var(--surface-group);
+    border-radius: var(--radius-lg);
+    background: var(--surface-subtle);
 }
 
 .compatibility-group h3 {
     margin: 0 0 9px;
-    color: var(--blue);
+    color: var(--accent);
     font-size: 0.88rem;
     font-weight: 730;
     line-height: 1.25;
@@ -1395,21 +1332,21 @@ fieldset:disabled .check-field {
     padding: 6px 11px;
     border: 0;
     border-radius: 999px;
-    background: var(--surface-panel);
+    background: var(--surface-card);
     line-height: 1;
 }
 
 .unsupported-reveal {
-    color: var(--muted);
-    background: var(--surface-disabled);
+    color: var(--text-tertiary);
+    background: var(--surface-sunken);
     font-size: 0.73rem;
     font-weight: 480;
     cursor: pointer;
 }
 
 .unsupported-reveal:hover {
-    color: var(--ink-soft);
-    background: var(--surface-hover);
+    color: var(--text-secondary);
+    background: var(--surface-sunken);
 }
 
 .unsupported-collapse {
@@ -1422,15 +1359,15 @@ fieldset:disabled .check-field {
     padding: 0;
     border: 0;
     border-radius: 999px;
-    color: var(--muted);
-    background: var(--surface-disabled);
+    color: var(--text-tertiary);
+    background: var(--surface-sunken);
     cursor: pointer;
     place-items: center;
 }
 
 .unsupported-collapse:hover {
-    color: var(--ink-soft);
-    background: var(--surface-hover);
+    color: var(--text-secondary);
+    background: var(--surface-sunken);
 }
 
 .unsupported-collapse svg {
@@ -1456,7 +1393,7 @@ fieldset:disabled .check-field {
 }
 
 .profile-heading > .context-term {
-    color: var(--ink);
+    color: var(--text-primary);
     font-size: 0.76rem;
     font-weight: 660;
     white-space: nowrap;
@@ -1469,8 +1406,8 @@ fieldset:disabled .check-field {
     justify-content: flex-end;
     gap: 4px;
     padding-left: 7px;
-    border-left: 1px solid var(--border);
-    color: var(--ink-soft);
+    border-left: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
     font-size: 0.73rem;
     font-weight: 480;
     line-height: 1;
@@ -1504,7 +1441,7 @@ fieldset:disabled .check-field {
 
 .support-icon-native path,
 .support-icon-dsc path {
-    stroke: var(--primary-ink);
+    stroke: var(--text-on-accent);
     stroke-width: 2;
 }
 
@@ -1522,12 +1459,12 @@ fieldset:disabled .check-field {
 
 .context-term:hover,
 .context-term:focus {
-    color: var(--blue);
+    color: var(--accent);
 }
 
 .context-term:focus-visible {
     border-radius: 2px;
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
@@ -1538,11 +1475,11 @@ fieldset:disabled .check-field {
     z-index: 50;
     width: min(310px, calc(100vw - 32px));
     padding: 11px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    color: var(--ink-soft);
-    background: var(--surface-panel);
-    box-shadow: var(--shadow-overlay);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-lg);
     font-size: 0.78rem;
     font-weight: 480;
     line-height: 1.48;
@@ -1563,7 +1500,7 @@ fieldset:disabled .check-field {
 
 .tooltip-title {
     display: block;
-    color: var(--ink);
+    color: var(--text-primary);
     font-size: 0.79rem;
     font-weight: 720;
     line-height: 1.25;
@@ -1587,7 +1524,7 @@ fieldset:disabled .check-field {
 .tooltip-list-item::before {
     position: absolute;
     left: 0;
-    color: var(--blue);
+    color: var(--accent);
     content: "•";
 }
 
@@ -1615,13 +1552,13 @@ fieldset:disabled .check-field {
     place-content: center;
     justify-items: center;
     padding: 32px;
-    color: var(--muted);
+    color: var(--text-tertiary);
     text-align: center;
 }
 
 .empty-results svg {
     width: 54px;
-    color: var(--blue);
+    color: var(--accent);
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -1633,7 +1570,7 @@ fieldset:disabled .check-field {
 .fatal-error h1,
 .not-found h1 {
     margin: 18px 0 4px;
-    color: var(--ink);
+    color: var(--text-primary);
 }
 
 .empty-results p,
@@ -1651,10 +1588,10 @@ fieldset:disabled .check-field {
     display: none;
     padding: 12px 46px 12px 15px;
     border: 1px solid var(--error-border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     color: var(--error-ink);
     background: var(--error-surface);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--shadow-lg);
 }
 
 #blazor-error-ui .dismiss {
@@ -1675,14 +1612,14 @@ fieldset:disabled .check-field {
 
 .loading-progress circle {
     fill: none;
-    stroke: var(--loading-track);
+    stroke: var(--surface-sunken);
     stroke-width: 0.45rem;
     transform: rotate(-90deg);
     transform-origin: 50% 50%;
 }
 
 .loading-progress circle:last-child {
-    stroke: var(--blue);
+    stroke: var(--accent);
     stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
     transition: stroke-dasharray 50ms ease-in-out;
 }
@@ -1690,7 +1627,7 @@ fieldset:disabled .check-field {
 .loading-progress-text {
     position: absolute;
     inset: calc(25vh + 28px) 0 auto;
-    color: var(--ink-soft);
+    color: var(--text-secondary);
     font-size: 0.75rem;
     font-weight: 700;
     text-align: center;
@@ -1864,7 +1801,7 @@ fieldset:disabled .check-field {
     }
 
     .metric:nth-child(-n + 2) {
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--border-subtle);
     }
 
     .metric dd strong {

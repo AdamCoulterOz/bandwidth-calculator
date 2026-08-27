@@ -131,3 +131,11 @@
 - Added canonical, keyword, social, crawler, and Schema.org metadata for the published calculator.
 - Replaced the JavaScript-disabled loading-only page with an honest plain-text description of the calculator's scope and local WebAssembly requirement.
 - Added a persistent footer route back to the root Adam Coulter project index.
+
+## 2026-08-27: Consume the keel design system as a package
+
+- Replaced the local copy of the keel palette with a `Keel` package reference and a `_content/Keel/keel.css` link ahead of `app.css`.
+- Rewrote every token usage in `app.css` onto keel's semantic names and deleted both the local `:root` token block and the dark-scheme override, which keel now supplies.
+- Kept only the app's own domain tokens: the support-icon fills, the validation-state colours, and the configuration-panel surface alias.
+- Added a repository `nuget.config` for the GitHub Packages feed and gave the Pages workflow `packages: read` plus a feed authentication step.
+- Every colour resolves to the value it did before in both schemes. The visible changes are the 12-pixel radius becoming keel's 14, and the overlay shadow becoming keel's large elevation.

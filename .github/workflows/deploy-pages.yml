@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
   pages: write
   id-token: write
 
@@ -34,6 +35,14 @@ jobs:
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v6
+
+      - name: Authenticate to GitHub Packages
+        run: >
+          dotnet nuget update source keel
+          --configfile nuget.config
+          --username AdamCoulterOz
+          --password "${{ secrets.GITHUB_TOKEN }}"
+          --store-password-in-clear-text
 
       - name: Restore
         run: dotnet restore BandwidthCalculator.slnx
