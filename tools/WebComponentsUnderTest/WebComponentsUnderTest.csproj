@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    DIAGNOSTIC ONLY. Not part of BandwidthCalculator.slnx, run by CI as a component regression gate, not shipped.
+    Compiles the *actual* BandwidthCalculator.Web component/model sources (linked, not copied) as a
+    plain Razor class library so tools/WebInteractionTests can render them without the browser-wasm
+    runtime packs the real BlazorWebAssembly executable needs at restore. See README.md.
+    Startup/hosting/routing sources (Program.cs, App.razor, Pages/*, wwwroot/*) are deliberately excluded.
+    Restore offline only: ../WebInteractionTests/NuGet.Config clears every package source.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Match BandwidthCalculator.Web so linked sources compile under the same language settings. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Razor derives component namespaces from RootNamespace + each item's Link/TargetPath folder,
+         so Components\X.razor => BandwidthCalculator.Web.Components, Layout\X.razor => ...Layout. -->
+    <RootNamespace>BandwidthCalculator.Web</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Required only because the linked original _Imports.razor has
+         `@using Microsoft.AspNetCore.Components.WebAssembly.Http`; same version as the Web project.
+         Keel is NOT referenced: only Program.cs (excluded) uses it. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\BandwidthCalculator\BandwidthCalculator.csproj" />
+  </ItemGroup>
+
+  <!-- Linked original sources. Link sets TargetPath, which Razor uses for namespace and _Imports scope. -->
+  <ItemGroup>
+    <Content Include="..\..\BandwidthCalculator.Web\_Imports.razor" Link="_Imports.razor" Pack="false" />
+    <Content Include="..\..\BandwidthCalculator.Web\Components\*.razor" Link="Components\%(Filename)%(Extension)" Pack="false" />
+    <Content Include="..\..\BandwidthCalculator.Web\Layout\*.razor" Link="Layout\%(Filename)%(Extension)" Pack="false" />
+    <Compile Include="..\..\BandwidthCalculator.Web\Models\*.cs" Link="Models\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

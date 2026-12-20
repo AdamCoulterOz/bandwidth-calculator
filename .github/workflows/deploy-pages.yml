@@ -27,6 +27,14 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Check generated timing database
+        run: |
+          python3 --version
+          python3 -B tools/timing/generate_timing_database.py --check
+
+      - name: Test timing database generator
+        run: python3 -B -m unittest discover -s tools/timing -p 'test_*.py' -v
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -49,6 +57,14 @@ jobs:
 
       - name: Test
         run: dotnet test BandwidthCalculator.slnx -c Release --no-restore
+
+      # tools/WebInteractionTests is deliberately outside BandwidthCalculator.slnx. Its sibling NuGet.Config
+      # clears every source for offline local runs, so CI restores it with the authenticated root nuget.config.
+      - name: Restore CalculatorForm bUnit regressions
+        run: dotnet restore tools/WebInteractionTests/WebInteractionTests.csproj --configfile nuget.config
+
+      - name: Test CalculatorForm bUnit regressions
+        run: dotnet test tools/WebInteractionTests/WebInteractionTests.csproj -c Release --no-restore
 
       - name: Publish WebAssembly app
         run: dotnet publish BandwidthCalculator.Web/BandwidthCalculator.Web.csproj -c Release --no-restore -o artifacts/pages

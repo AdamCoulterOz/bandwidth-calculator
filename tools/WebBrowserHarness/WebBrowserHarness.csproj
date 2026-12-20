@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    DIAGNOSTIC ONLY. Not part of BandwidthCalculator.slnx, not run by CI, not published or deployed.
+    Loopback-only (http://127.0.0.1:5387) Blazor interactive-server host that renders the real
+    CalculatorForm from ../WebComponentsUnderTest so its DOM event, value and focus behaviour can be
+    checked in a real browser. See README.md.
+    Restore offline only: the sibling NuGet.Config clears every package source. No PackageReference is
+    added here; packages come only from what ../WebComponentsUnderTest already references.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WebBrowserHarness</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <!-- Audit needs vulnerability data from a package source; there are none offline. -->
+    <NuGetAudit>false</NuGetAudit>
+    <!-- Small, predictable memory footprint for a single-user diagnostic process. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 512 MiB GC heap hard limit, written to WebBrowserHarness.runtimeconfig.json. -->
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="536870912" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The real BandwidthCalculator.Web component/model sources, compiled by link. Brings
+         ../../BandwidthCalculator and Microsoft.AspNetCore.Components.WebAssembly 10.0.9 transitively. -->
+    <ProjectReference Include="..\WebComponentsUnderTest\WebComponentsUnderTest.csproj" />
+  </ItemGroup>
+
+</Project>

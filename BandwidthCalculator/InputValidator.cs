@@ -215,10 +215,14 @@ internal static class InputValidator
                     nameof(input.HorizontalPixels));
             }
 
+            // Same precedence as DisplayTimingCalculator: an exact integer is used as-is, and
+            // only a non-integer Automatic rate is inferred as a 1000/1001 fraction.
+            double requestedRate = input.RefreshRate.Hertz;
             double nominalRefreshRate = input.RefreshRateConvention == RefreshRateConvention.Automatic &&
-                                        TryInferVideoNominal(input.RefreshRate.Hertz, out double inferredRate)
+                                        requestedRate != Math.Truncate(requestedRate) &&
+                                        TryInferVideoNominal(requestedRate, out double inferredRate)
                 ? inferredRate
-                : input.RefreshRate.Hertz;
+                : requestedRate;
             if (nominalRefreshRate != Math.Truncate(nominalRefreshRate))
             {
                 throw new ArgumentException(
