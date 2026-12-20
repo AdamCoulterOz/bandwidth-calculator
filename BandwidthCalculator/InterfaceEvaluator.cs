@@ -123,7 +123,7 @@ internal static class InterfaceEvaluator
         Information transportBitsPerPixel = ResolveNativeTransportBitsPerPixel(mode.Transport, input, sourceBitsPerPixel);
 
         if (transportBitsPerPixel == sourceBitsPerPixel)
-            return mode.UsesActiveVideoBandwidth ? bandwidth.Active : bandwidth.Maximum;
+            return mode.UsesHorizontalActiveBandwidth ? bandwidth.Line : bandwidth.Maximum;
 
         return transportBitsPerPixel * ResolveTransportPixelRate(mode, timing);
     }
@@ -161,8 +161,8 @@ internal static class InterfaceEvaluator
     }
 
     private static Frequency ResolveTransportPixelRate(LinkModeCapabilities mode, TimingMetrics timing) =>
-        mode.UsesActiveVideoBandwidth
-            ? timing.FrameFrequency * timing.HorizontalActive * timing.VerticalActive
+        mode.UsesHorizontalActiveBandwidth
+            ? timing.PixelClock * timing.HorizontalActive / timing.HorizontalTotal
             : timing.PixelClock;
 
     private static InterfaceEvaluation Unsupported(

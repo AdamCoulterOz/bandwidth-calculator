@@ -139,3 +139,10 @@
 - Kept only the app's own domain tokens: the support-icon fills, the validation-state colours, and the configuration-panel surface alias.
 - Added a repository `nuget.config` for the GitHub Packages feed and gave the Pages workflow `packages: read` plus a feed authentication step.
 - Every colour resolves to the value it did before in both schemes. The visible changes are the 12-pixel radius becoming keel's 14, and the overlay shadow becoming keel's large elevation.
+
+## 2026-12-21: Evaluate HDMI FRL at the per-line active rate
+
+- FRL native, 4:2:2 container, and DSC checks now use pixel clock × horizontal active / horizontal total. They previously used the frame-averaged active rate, which counted vertical blanking as link capacity and reported modes as fitting when they do not.
+- FRL can absorb horizontal blanking within a line, but using vertical blanking would need a full-frame buffer.
+- Renamed the public `LinkModeCapabilities.UsesActiveVideoBandwidth` to `UsesHorizontalActiveBandwidth`, because the old name described the incorrect rule.
+- Calculated example: 6720×2880 at 120 Hz, 10-bit RGB, CVT-RBv2 needs 73.76 Gb/s, so it no longer fits natively on 80 Gbps FRL (71.11 Gb/s payload).

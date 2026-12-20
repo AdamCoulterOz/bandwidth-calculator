@@ -39,7 +39,7 @@ The implementation targets UnitsNet `6.0.0-pre021`. Information, bitrate, freque
 - DSC bit-per-pixel is quantized downward in 1/16-bpp steps and must fit the selected payload. Recommended quality floors are 8 bpp for 4:4:4, 7 bpp for native 4:2:2, and 6 bpp for native 4:2:0.
 - Reference interface profiles are theoretical named capability bundles, not claims that every product carrying a specification version implements those features.
 - Custom interface profiles expose negotiated capabilities explicitly and do not infer them from a version label.
-- Transport type owns blanking behavior, and profiles cannot mix DisplayPort and HDMI link modes.
+- Transport type owns blanking behavior: DisplayPort and TMDS carry the full raster, while FRL is evaluated at the per-line active rate (pixel clock × horizontal active / horizontal total) and never treats vertical blanking as capacity. Profiles cannot mix DisplayPort and HDMI link modes.
 - The WebAssembly project contains no copied timing, bandwidth, DSC, or transport formulas; it consumes the library assembly as the semantic authority.
 - With JavaScript disabled, the published page presents a plain-text description of the calculator and its scope rather than a nonfunctional loading indicator. It does not claim to calculate without WebAssembly.
 - The interactive page footer and no-JavaScript description both link back to the root project index at `https://adamcoulteroz.github.io/`.

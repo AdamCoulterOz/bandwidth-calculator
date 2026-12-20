@@ -82,9 +82,11 @@ public sealed record LinkModeCapabilities
     public int LaneCount { get; }
 
     /// <summary>
-    /// Whether unused blanking can be removed when evaluating the transported video payload.
+    /// Whether the link must carry only the active pixels of each line within that line's period.
+    /// Horizontal blanking is then usable capacity, but vertical blanking is not: spreading active
+    /// lines across it would need a full-frame buffer.
     /// </summary>
-    public bool UsesActiveVideoBandwidth => Transport == LinkTransport.HdmiFixedRateLink;
+    public bool UsesHorizontalActiveBandwidth => Transport == LinkTransport.HdmiFixedRateLink;
 
     public static LinkModeCapabilities DisplayPort(DisplayPortLinkRate rate, int laneCount)
     {

@@ -99,7 +99,7 @@ public sealed class InterfaceCorrectnessTests
     [InlineData(LinkTransport.HdmiFixedRateLink, true)]
     public void Blanking_transport_behavior_is_owned_by_the_protocol(
         LinkTransport transport,
-        bool usesActiveVideoBandwidth)
+        bool usesHorizontalActiveBandwidth)
     {
         LinkModeCapabilities mode = new(
             "Custom",
@@ -107,7 +107,7 @@ public sealed class InterfaceCorrectnessTests
             BitRate.FromGigabitsPerSecond(10d),
             laneCount: 4);
 
-        Assert.Equal(usesActiveVideoBandwidth, mode.UsesActiveVideoBandwidth);
+        Assert.Equal(usesHorizontalActiveBandwidth, mode.UsesHorizontalActiveBandwidth);
     }
 
     [Fact]
@@ -185,30 +185,103 @@ public sealed class InterfaceCorrectnessTests
     }
 
     [Fact]
-    public void Hdmi_FRL_evaluates_active_video_payload_instead_of_reapplying_blanking()
+    public void Hdmi_FRL_absorbs_horizontal_blanking_but_not_vertical_blanking()
     {
         CalculationInput input = Input(ColorEncoding.Rgb, ChromaSubsampling.Cs444, colorBitDepth: 8);
         CalculationResult baseline = Calculate(input, new InterfaceConfiguration());
-        BitRate activeVideoCapacity = Information.FromBits(24d)
-            * baseline.Timing.FrameFrequency
-            * baseline.Timing.HorizontalActive
-            * baseline.Timing.VerticalActive;
-        InterfaceCapabilities profile = CustomProfile(
+        InterfaceCapabilities lineRateProfile = CustomProfile(
             InterfaceKind.Hdmi,
             LinkTransport.HdmiFixedRateLink,
-            activeVideoCapacity,
+            baseline.Bandwidth.Line,
+            input,
+            supportsDsc: false);
+        InterfaceCapabilities frameAverageProfile = CustomProfile(
+            InterfaceKind.Hdmi,
+            LinkTransport.HdmiFixedRateLink,
+            baseline.Bandwidth.Active,
             input,
             supportsDsc: false);
 
-        InterfaceEvaluation evaluation = Calculate(
+        CalculationResult result = Calculate(
             input,
-            new InterfaceConfiguration(hdmi: [profile])).Hdmi.Single();
+            new InterfaceConfiguration(hdmi: [lineRateProfile, frameAverageProfile]));
+        InterfaceEvaluation evaluation = result.Hdmi[0];
 
-        Assert.True(baseline.Bandwidth.Maximum > activeVideoCapacity);
+        Assert.True(baseline.Bandwidth.Maximum > baseline.Bandwidth.Line);
+        Assert.True(baseline.Bandwidth.Line > baseline.Bandwidth.Active);
         Assert.Equal(InterfaceSupport.Native, evaluation.Support);
+        Assert.Equal(InterfaceSupport.No, result.Hdmi[1].Support);
+        Assert.Equal(InterfaceFailureKind.Bandwidth, result.Hdmi[1].FailureKind);
         Assert.Null(evaluation.DscCompressionRatio);
         Assert.Equal("Boundary", evaluation.SelectedLinkMethod?.Name);
         Assert.Equal(LinkTransport.HdmiFixedRateLink, evaluation.SelectedLinkMethod?.Transport);
+    }
+
+    [Fact]
+    public void Hdmi_FRL_6720x2880_at_120Hz_is_limited_by_its_line_rate()
+    {
+        CalculationInput input = new(
+            VerticalPixels: 2880,
+            HorizontalPixels: 6720,
+            RefreshRate: Frequency.FromHertz(120d),
+            ColorBitDepth: 10,
+            ColorEncoding: ColorEncoding.Rgb,
+            ChromaSubsampling: ChromaSubsampling.Cs444,
+            Timing: TimingStandard.CvtReducedBlankingV2);
+
+        CalculationResult reference = Calculate(input, InterfaceConfiguration.ReferencePresets);
+        CalculationResult limited = Calculate(
+            input,
+            new InterfaceConfiguration(
+                hdmi:
+                [
+                    CustomProfile(
+                        InterfaceKind.Hdmi,
+                        LinkTransport.HdmiFixedRateLink,
+                        LinkModeCapabilities.HdmiFixedRateLink(HdmiFixedRateLinkRate.Gbps80).PayloadBandwidth,
+                        input,
+                        supportsDsc: false),
+                ]));
+
+        Assert.Equal(6800, reference.Timing.HorizontalTotal);
+        Assert.Equal(3049, reference.Timing.VerticalTotal);
+        Assert.Equal(2487.984d, reference.Timing.PixelClock.Megahertz, 3);
+        Assert.Equal(73.76d, reference.Bandwidth.Line.GigabitsPerSecond, 2);
+
+        Assert.Equal(InterfaceSupport.No, limited.Hdmi.Single().Support);
+        Assert.Equal(InterfaceFailureKind.Bandwidth, limited.Hdmi.Single().FailureKind);
+
+        InterfaceEvaluation hdmi22 = reference.Hdmi.Single(profile => profile.Profile == "2.2");
+        Assert.Equal(InterfaceSupport.Native, hdmi22.Support);
+        Assert.Equal("96 Gbps FRL", hdmi22.SelectedMethod);
+
+        InterfaceEvaluation hdmi21 = reference.Hdmi.Single(profile => profile.Profile == "2.1");
+        Assert.Equal(InterfaceSupport.Compressed, hdmi21.Support);
+        Assert.Equal("FRL6", hdmi21.SelectedMethod);
+        Assert.Equal(17.3125d, hdmi21.DscBitsPerPixel);
+        Assert.Equal(30d / 17.3125d, hdmi21.DscCompressionRatio);
+
+        Assert.Contains(
+            reference.DisplayPort,
+            profile => profile.Support == InterfaceSupport.Native && profile.SelectedMethod == "UHBR20");
+    }
+
+    [Fact]
+    public void Hdmi_FRL_422_container_uses_the_line_rate()
+    {
+        CalculationInput input = Input(ColorEncoding.YCbCr, ChromaSubsampling.Cs422, colorBitDepth: 8);
+        DisplayTiming timing = Calculate(input, new InterfaceConfiguration()).Timing;
+        BitRate containerLineRate = Information.FromBits(24d)
+            * (timing.PixelClock * timing.HorizontalActive / timing.HorizontalTotal);
+        InterfaceCapabilities exact = CustomProfile(
+            InterfaceKind.Hdmi, LinkTransport.HdmiFixedRateLink, containerLineRate, input, supportsDsc: false);
+        InterfaceCapabilities below = CustomProfile(
+            InterfaceKind.Hdmi, LinkTransport.HdmiFixedRateLink, containerLineRate * 0.999d, input, supportsDsc: false);
+
+        CalculationResult result = Calculate(input, new InterfaceConfiguration(hdmi: [exact, below]));
+
+        Assert.Equal(InterfaceSupport.Native, result.Hdmi[0].Support);
+        Assert.Equal(InterfaceSupport.No, result.Hdmi[1].Support);
     }
 
     [Fact]

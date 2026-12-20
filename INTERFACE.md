@@ -64,7 +64,7 @@ CalculationResult result = BandwidthCalculator.Calculate(
 ```
 
 Equivalent factories exist for DisplayPort Alt Mode, HDMI FRL, and HDMI TMDS. The low-level constructors remain available for capabilities not represented by a named standard rate.
-Transport selection owns its protocol behavior: DisplayPort and HDMI TMDS include raster blanking, while HDMI FRL evaluates packetized active-video payload. Capability profiles reject link modes from another interface family.
+Transport selection owns its protocol behavior: DisplayPort and HDMI TMDS include raster blanking, while HDMI FRL must carry each line's active pixels within that line's period, so its requirement is the `Line` rate. Horizontal blanking is usable FRL capacity; vertical blanking is not. The same rule sets the pixel rate for FRL DSC and for the 4:2:2 container carried over FRL. Capability profiles reject link modes from another interface family.
 
 Optional timing precision is expressed through `ScanMode`, `RefreshRateConvention`, `StandardTimingId`, and `CvtReducedBlankingV3Options`. `StandardTimingId` is a DMT ID for `TimingStandard.Dmt` and a VIC for `TimingStandard.Cta861`. `TimingStandard.Cta861OptimizedVideoTiming` is calculated without a VIC; it is progressive-only and requires an 8-pixel horizontal increment plus an integer nominal refresh rate. `Automatic` recognizes standard 1000/1001 input rates, while `VideoOptimized` applies 1000/1001 to the supplied nominal integer.
 
