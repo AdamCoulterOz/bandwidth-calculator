@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Isolated bUnit reproduction harness for CalculatorForm input-validity behaviour.
+    Not part of BandwidthCalculator.slnx and run by CI as a component regression gate. See README.md.
+    Restore offline only: the sibling NuGet.Config clears every package source.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>WebInteractionTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="bunit" Version="1.40.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Diagnostic RCL that compiles the real BandwidthCalculator.Web component/model sources by link.
+         Replaces a direct reference to the browser-wasm executable, whose restore needs runtime packs
+         that are not in the offline cache. See ../WebComponentsUnderTest/README.md. -->
+    <ProjectReference Include="..\WebComponentsUnderTest\WebComponentsUnderTest.csproj" />
+  </ItemGroup>
+
+</Project>

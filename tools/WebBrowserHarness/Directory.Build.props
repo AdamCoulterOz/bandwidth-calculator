@@ -1,0 +1,5 @@
+<Project>
+  <!-- Isolation marker: stops MSBuild's upward search so no repository-level Directory.Build.props is
+       imported into this diagnostic host. It applies only to projects in this folder, not to the
+       referenced ../WebComponentsUnderTest or ../../BandwidthCalculator projects. Intentionally empty. -->
+</Project>

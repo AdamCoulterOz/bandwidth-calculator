@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <base href="/">
+    <title>CalculatorForm browser harness (diagnostic)</title>
+    <style>
+        body { font: 14px/1.4 system-ui, sans-serif; margin: 1rem; }
+        .harness { display: grid; grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); gap: 1.5rem; align-items: start; }
+        .harness > header { grid-column: 1 / -1; }
+        .form-host svg { width: 1.25em; height: 1.25em; }
+        .form-host .context-tooltip { display: none; }
+        .form-host .field { margin-block: .5rem; }
+        .form-host .preset-select-menu, .form-host .styled-select-menu { display: flex; flex-direction: column; max-height: 16rem; overflow: auto; border: 1px solid #888; }
+        .form-host .validation-message { color: #b00020; }
+        .diagnostics { position: sticky; top: 1rem; font-family: ui-monospace, monospace; }
+        .diagnostics dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .75rem; margin: 0; }
+        .diagnostics dt { font-weight: 600; }
+        .diagnostics dd { margin: 0; overflow-wrap: anywhere; }
+        .diagnostics ol { max-height: 20rem; overflow: auto; padding-left: 2.5rem; }
+        #blazor-error-ui { display: none; position: fixed; inset: auto 0 0 0; padding: .5rem 1rem; background: #ffe0e0; }
+    </style></head>
+
+<body><!--Blazor:{"type":"server","key":{"locationHash":"4E75256C4C0B0FBDCC7D1072D5F25777476FA4C832254999E7A119273B833D79:0","formattedComponentKey":""},"sequence":0,"descriptor":"CfDJ8AAAAAAAAAAAAAAAAAAAAACE\u002Bznah0naA8QNzOoF8H/di4gddsWy9uwvrrfNh/ynL1jeaIxKSD31f35r2rpu4dX/ahCOo4dlAF\u002BqlWDcWJygB\u002Bdhr7z3nO\u002B353nxJBwOfHeTBK3g3jkNl96sBLGf1WEytimMjxAmkOef4N4f4T8/vQ5Gw6dQiGuaiQ2MO4mL/BRd3Vntt14cJy29cI4F6K\u002BFxsZL48JHyEWMcu6Ms7umnoNvWLVfkoOC5bjnjPryjpBmPY4ChSmyGKnyaUJ30EJBl1iZsffQYrSX7ngYZnIqswo/md4QYiYJNRiPK9EWQlaO2UicLXJIxTsKVt8\u002BYQwtLtTRcGloL9FEe8/wqh47liEoXkmkohRhE4\u002BEmMPQ6BdHolEi\u002BJno5wRaZBb\u002BT4VMJRSShXQ8\u002Br\u002BMSOiCdx3LnAeNpVLmxLlbIRaa5fo8iN/0YVMKDOVbVSUBLC2E4eX6SWitA8EntwtbJLmKFkKr\u002BOrJkj5JB6QT4XQieEF65RTWFsdksr\u002BMc3mSQvgO3KK87M6T4LkU0KCSbgeIuueU"}-->
+
+    <div id="blazor-error-ui">
+        Unhandled error in the circuit. See the browser console and server log.
+        <a href class="reload">Reload</a>
+        <a class="dismiss">🗙</a></div>
+    <script src="_framework/blazor.web.js"></script></body></html><!--Blazor-Server-Component-State:CfDJ8AAAAAAAAAAAAAAAAAAAAAClMPzQT4iP7nTdk+BhVxPXV99g9oSntigQZFNPeZ0vwi/xB9l23Xu4MuJBvinkKa6bGBNwNSSC1DyGcwWSLk0sjDIFZ9G5YvZ04NCBU/z207/GhAAp1lOlzyrx1Ns9aYKAroyNxDdGmMcT00PO2nEJPM4WU/P5z4ZpUFAgJaWNOs2fnYvxt7TJPTBhGKOD8HHBhgOhns4jO+x+qv2bBm0So7NlqBDNyEYC0UMSAZdJhwpAO+0dwI1b0C5m2iv2RD9rTxDpQ/m2VAcQKXv3tI7jV8pJ2F7uL1Rr98fp40jjG4DCU+Hc+6gFI4/focFMSDQVCKTGORk1BgyNScLgwBQI8JLAK8OUopzOnYoqMDwquK8xLir1wJ+iSLMpSGmKc/U5/k5Tb006/7hyc0RY1q6IBHOJmcErZ7lOlINh0wzBcZ/+nppoyUlYTndf2X6I6i5C8tjg6nb/lyMIQ4Ks3ETUoWKn8UEBJKuwEIES6kDjGNfpzIuA3tzckvkyRPBZ1wA3/5HU0viT9no7ZVPLNgFpAG1eQgLcuvNaQwUdjqJj/ot1ErqoRqaguxXNXiNjreW066YB/5/Db2Mhm7174BInY0xe9lEmB/JjrFu4Zaz2cC8uqqAeOdPp/gp+Ry3XkVAd54kYSl9IC5ooDpoSiI9/DYAQF9b2gF274UIAiWkpNdoj7IEq73ijesZboVJ2r5Deb6TF1CG3H7V5cJF0zpUHJ54o4SE3lJlwg5JWgt9ueFpVX6dCc7edBMRWlkEmN6VXsoOjhKfdDJgSL8Fec0m2Y32G1h30jg/lB6fPXMZ/HEs1wJr6xJ2DzaP/qqkBPnFiTi1JzoLtaLvfWixb0Vk7nMtKqw32mGy4O7GIgT6q5O18s6TNb0NghjTaZadUIGZn0HuQKhmqA1TOO9E9j4U5H7TXS+54B1dT0HREn1Yn3e3CUVaEgVhZMKd6tiusN9TEXAwcYKriK9vlWbkzQpNMuVJ9dKdTwhpztfCBLa7br7thKRtZ6HZg6knBS6iIsqMp5CMkckKBHxKAyWCOGzwisIN0fL66TwkUbxrk3jua6TAro6lbJRu4/KsV6IlMfvrbDkDMvDAXLebt77QiaWaS3bV7dwkIhfoFdTcalHtlIg==-->

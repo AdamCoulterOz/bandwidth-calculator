@@ -133,9 +133,11 @@ internal static class InterfaceEvaluator
         CalculationInput input,
         Information sourceBitsPerPixel)
     {
+        // Native HDMI YCbCr 4:2:2 uses a 24 bpp minimum container: shallower sources are padded up,
+        // deeper caller-defined sources keep their full bpp rather than being truncated to fit.
         bool isHdmi = transport is LinkTransport.HdmiTmds or LinkTransport.HdmiFixedRateLink;
         return isHdmi && input.ColorEncoding == ColorEncoding.YCbCr && input.ChromaSubsampling == ChromaSubsampling.Cs422
-            ? Information.FromBits(24d)
+            ? Information.FromBits(Math.Max(24d, sourceBitsPerPixel.Bits))
             : sourceBitsPerPixel;
     }
 

@@ -1,0 +1,176 @@
+@page "/"
+@* Interactive server without prerendering: one model instance per circuit, no static first pass. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<main class="harness">
+    <header>
+        <h1>CalculatorForm browser harness</h1>
+        <p>
+            Diagnostic only. Real <code>CalculatorForm</code> from <code>WebComponentsUnderTest</code>, rendered with
+            interactive server rendering (not WebAssembly). The snapshot updates on every form callback; use
+            <em>Refresh snapshot</em> after events that raise no callback (for example the ratio lock).
+            Clicking a harness button moves focus, so finish the step under observation first.
+        </p>
+        <button type="button" id="harness-reset" @onclick="Reset">Reset</button>
+        <button type="button" id="harness-refresh" @onclick="RefreshSnapshot">Refresh snapshot</button>
+    </header>
+
+    <section class="form-host" aria-label="Form under test">
+        @* Same parameters and @key reset pattern as Pages/Home.razor. *@
+        <CalculatorForm @key="_model"
+                        Model="_model"
+                        ErrorMessage="@_errorMessage"
+                        OnCalculate="HandleCalculate"
+                        OnInvalid="HandleInvalid" />
+    </section>
+
+    <section class="diagnostics" aria-label="Diagnostics">
+        <h2>Diagnostics</h2>
+        <dl>
+            <dt>Renderer</dt>
+            <dd id="diag-renderer">@RendererInfo.Name; interactive=@Flag(RendererInfo.IsInteractive)</dd>
+            <dt>Run</dt>
+            <dd id="diag-run">@Text(_run)</dd>
+            <dt>Snapshot after</dt>
+            <dd id="diag-snapshot-source">@_snapshotSource</dd>
+            <dt>Last callback</dt>
+            <dd id="diag-last-callback">@_lastCallback</dd>
+            <dt>Callbacks</dt>
+            <dd id="diag-callback-count">@Text(_callbackCount)</dd>
+            <dt>Calculate</dt>
+            <dd id="diag-calculate-count">@Text(_calculateCount)</dd>
+            <dt>Invalid</dt>
+            <dd id="diag-invalid-count">@Text(_invalidCount)</dd>
+            <dt>Calculation</dt>
+            <dd id="diag-calculation">@_calculation</dd>
+            <dt>ErrorMessage</dt>
+            <dd id="diag-error-message">@(_errorMessage ?? "(none)")</dd>
+            <dt>Width</dt>
+            <dd id="diag-width">@Text(_model.Width)</dd>
+            <dt>Height</dt>
+            <dd id="diag-height">@Text(_model.Height)</dd>
+            <dt>Ratio</dt>
+            <dd id="diag-ratio">@Text(_model.AspectRatioWidth):@Text(_model.AspectRatioHeight)</dd>
+            <dt>Ratio locked</dt>
+            <dd id="diag-ratio-locked">@Flag(_model.LockAspectRatio)</dd>
+            <dt>W×rH = H×rW</dt>
+            <dd id="diag-ratio-invariant">@Flag((long)_model.Width * _model.AspectRatioHeight == (long)_model.Height * _model.AspectRatioWidth)</dd>
+            <dt>Preset</dt>
+            <dd id="diag-preset">@_model.ResolutionPresetId</dd>
+            <dt>Diagonal</dt>
+            <dd id="diag-diagonal">@Text(_model.DisplayDiagonal) @_model.DisplayDiagonalUnit</dd>
+            <dt>Density (ppi)</dt>
+            <dd id="diag-density">@Density</dd>
+            <dt>Refresh (Hz)</dt>
+            <dd id="diag-refresh">@Text(_model.RefreshRateHertz)</dd>
+        </dl>
+
+        <h3>Callback log (oldest first)</h3>
+        @if (_logOmitted > 0)
+        {
+            <p id="diag-log-omitted">@Text(_logOmitted) earlier entries omitted</p>
+        }
+        <ol id="diag-log" start="@(_logOmitted + 1)">
+            @foreach (string entry in _log)
+            {
+                <li>@entry</li>
+            }
+        </ol>
+    </section>
+</main>
+
+@code {
+    private const int LogCapacity = 200;
+
+    private readonly List<string> _log = [];
+    private CalculatorFormModel _model = new();
+    private string? _errorMessage;
+    private int _run = 1;
+    private int _callbackCount;
+    private int _calculateCount;
+    private int _invalidCount;
+    private int _refreshCount;
+    private int _logOmitted;
+    private string _lastCallback = "(none)";
+    private string _calculation = "(not run)";
+    private string _snapshotSource = "initial render";
+
+    private string Density => double.IsFinite(_model.PixelsPerInch)
+        ? $"{Math.Round(_model.PixelsPerInch, 0, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture)} (raw {Text(_model.PixelsPerInch)})"
+        : "(none)";
+
+    // Mirrors Home.Calculate so CalculatorForm receives the same ErrorMessage it would in the app.
+    private void HandleCalculate()
+    {
+        _calculateCount++;
+        Record("calculate");
+        try
+        {
+            CalculationInput input = _model.ToCalculationInput();
+            _ = _model.UseExactCapabilities
+                ? global::BandwidthCalculator.BandwidthCalculator.Calculate(input, _model.ToInterfaceConfiguration())
+                : global::BandwidthCalculator.BandwidthCalculator.Calculate(input);
+            _errorMessage = null;
+            _calculation = "ok";
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or OverflowException)
+        {
+            _errorMessage = exception.Message;
+            _calculation = $"error ({exception.GetType().Name})";
+        }
+    }
+
+    // Mirrors Home.InvalidateResult.
+    private void HandleInvalid()
+    {
+        _invalidCount++;
+        Record("invalid");
+        _errorMessage = null;
+        _calculation = "cleared (invalid)";
+    }
+
+    private void Record(string callback)
+    {
+        _callbackCount++;
+        _lastCallback = callback;
+        _snapshotSource = $"callback {Text(_callbackCount)}";
+        _log.Add(
+            $"{callback} {Text(_model.Width)}x{Text(_model.Height)} " +
+            $"{Text(_model.AspectRatioWidth)}:{Text(_model.AspectRatioHeight)} " +
+            $"lock={Flag(_model.LockAspectRatio)} preset={_model.ResolutionPresetId}");
+        if (_log.Count > LogCapacity)
+        {
+            _log.RemoveAt(0);
+            _logOmitted++;
+        }
+    }
+
+    private void RefreshSnapshot()
+    {
+        _refreshCount++;
+        _snapshotSource = $"manual refresh {Text(_refreshCount)} (after callback {Text(_callbackCount)})";
+    }
+
+    // New model + @key recreates CalculatorForm and every child input, as Home.Reset does.
+    private void Reset()
+    {
+        _run++;
+        _model = new CalculatorFormModel();
+        _errorMessage = null;
+        _callbackCount = 0;
+        _calculateCount = 0;
+        _invalidCount = 0;
+        _refreshCount = 0;
+        _logOmitted = 0;
+        _log.Clear();
+        _lastCallback = "(none)";
+        _calculation = "(not run)";
+        _snapshotSource = $"reset (run {Text(_run)})";
+    }
+
+    private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Text(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Flag(bool value) => value ? "true" : "false";
+}

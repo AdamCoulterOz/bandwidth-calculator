@@ -1,4 +1,6 @@
+using System.Globalization;
 using UnitsNet;
+using BigInteger = System.Numerics.BigInteger;
 
 namespace BandwidthCalculator;
 
@@ -10,6 +12,9 @@ namespace BandwidthCalculator;
 internal static class DisplayTimingCalculator
 {
     private const double VideoRateMultiplier = 1000d / 1001d;
+    private const int VideoRateNumerator = 1000;
+    private const int VideoRateDenominator = 1001;
+    private const int HertzPerKilohertz = 1000;
     private const double RateMatchToleranceHz = 0.001d;
 
     public static TimingMetrics Resolve(CalculationInput input) =>
@@ -39,13 +44,15 @@ internal static class DisplayTimingCalculator
         int verticalActivePerField = interlaced ? input.VerticalPixels / 2 : input.VerticalPixels;
         double interlace = interlaced ? 0.5d : 0d;
         double requestedFrameRateHz = input.RefreshRate.Hertz;
-        (double blankingFrameRateHz, double refreshMultiplier) =
+        (double blankingFrameRateHz, double clockRateHz, bool applyVideoFraction) =
             ResolveCvtRefreshRate(input.RefreshRateConvention, requestedFrameRateHz, revision);
         double fieldRateHz = blankingFrameRateHz * (interlaced ? 2d : 1d);
 
         int horizontalBlank;
         double verticalBlankPerField;
-        double pixelClockMhz;
+        // Set only by CVT and RBv1, which quantize to 0.25 MHz. RBv2 and RBv3 quantize to 1 kHz
+        // with exact arithmetic once the integer frame total is known.
+        double? pixelClockMhz = null;
 
         if (revision == CvtRevision.Standard)
         {
@@ -118,18 +125,39 @@ internal static class DisplayTimingCalculator
 
             double totalVerticalLinesPerField = verticalActivePerField + verticalBlankPerField + interlace;
             int horizontalTotal = checked(horizontalActive + horizontalBlank);
-            double unroundedPixelClockMhz =
-                fieldRateHz * totalVerticalLinesPerField * horizontalTotal * refreshMultiplier / 1_000_000d;
-            pixelClockMhz = revision == CvtRevision.ReducedBlankingV3
-                ? Math.Ceiling(unroundedPixelClockMhz / 0.001d) * 0.001d
-                : Math.Floor(unroundedPixelClockMhz / (revision == CvtRevision.ReducedBlankingV1 ? 0.25d : 0.001d)) *
-                  (revision == CvtRevision.ReducedBlankingV1 ? 0.25d : 0.001d);
+            if (revision == CvtRevision.ReducedBlankingV1)
+            {
+                double unroundedPixelClockMhz =
+                    fieldRateHz * totalVerticalLinesPerField * horizontalTotal / 1_000_000d;
+                pixelClockMhz = Math.Floor(unroundedPixelClockMhz / 0.25d) * 0.25d;
+            }
         }
 
         double verticalTotalPerField = verticalActivePerField + verticalBlankPerField + interlace;
-        int verticalTotal = interlaced
-            ? checked((int)Math.Round(verticalTotalPerField * 2d, MidpointRounding.AwayFromZero))
-            : checked((int)verticalTotalPerField);
+        int verticalTotal;
+        try
+        {
+            verticalTotal = interlaced
+                ? checked((int)Math.Round(verticalTotalPerField * 2d, MidpointRounding.AwayFromZero))
+                : checked((int)verticalTotalPerField);
+        }
+        catch (OverflowException)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(input),
+                input,
+                "The requested CVT vertical total cannot be represented by the timing model.");
+        }
+
+        // RBv2 rounds down and RBv3 rounds up to the 1 kHz grid.
+        Frequency pixelClock = pixelClockMhz is double quarterMegahertzPixelClockMhz
+            ? Frequency.FromMegahertz(quarterMegahertzPixelClockMhz)
+            : QuantizeKilohertzPixelClock(
+                clockRateHz,
+                applyVideoFraction,
+                checked(horizontalActive + horizontalBlank),
+                verticalTotal,
+                roundUp: revision == CvtRevision.ReducedBlankingV3);
 
         return BuildMetrics(
             input.Timing,
@@ -139,7 +167,68 @@ internal static class DisplayTimingCalculator
             input.VerticalPixels,
             horizontalActive + horizontalBlank,
             verticalTotal,
-            Frequency.FromMegahertz(pixelClockMhz));
+            pixelClock);
+    }
+
+    // The unrounded reduced-blanking clock is rate * HT * VT Hz (VT is the frame total, so the
+    // interlaced field rate and half-line cancel), times 1000/1001 for video-fraction rates. That
+    // is an exact rational number, so its kHz floor or ceiling is taken exactly. Rounding a double
+    // MHz value divided by the double nearest 0.001 can land one ulp either side of an exact grid
+    // point and lose or gain 1 kHz. BigInteger cannot overflow for any accepted totals or rate.
+    private static Frequency QuantizeKilohertzPixelClock(
+        double clockRateHz,
+        bool applyVideoFraction,
+        int horizontalTotal,
+        int verticalTotal,
+        bool roundUp)
+    {
+        (BigInteger rateNumerator, BigInteger rateDenominator) = ToShortestDecimalFraction(clockRateHz);
+        BigInteger numerator = rateNumerator * horizontalTotal * verticalTotal;
+        BigInteger denominator = rateDenominator * HertzPerKilohertz;
+        if (applyVideoFraction)
+        {
+            numerator *= VideoRateNumerator;
+            denominator *= VideoRateDenominator;
+        }
+
+        BigInteger kilohertz = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        if (roundUp && !remainder.IsZero)
+            kilohertz += BigInteger.One;
+
+        return Frequency.FromHertz((double)(kilohertz * HertzPerKilohertz));
+    }
+
+    // Reads a refresh rate as the shortest decimal that round-trips to the same double ("R"), such
+    // as 50, 59.94, or 50.0000001, and uses that decimal exactly, with no tolerance. This is a
+    // property of the double; the caller's original text is not available here. Typed text of at
+    // most 15 significant digits always round-trips, so its shortest decimal is the typed value.
+    // Text of 16 or 17 significant digits need not: it can parse to a double whose shortest
+    // decimal is a different, shorter value. For example "0.10000000000000001" reads as 0.1, and
+    // 60000d/1001d reads as 59.94005994005994 rather than the rational it was computed from. The
+    // shortest decimal lies within half an ulp of the binary value, so the kHz floor or ceiling
+    // can differ from the binary result only when a grid point lies between them, as it does for
+    // an on-grid decimal clock. Off-grid clocks quantize the same either way.
+    private static (BigInteger Numerator, BigInteger Denominator) ToShortestDecimalFraction(double value)
+    {
+        if (!double.IsFinite(value) || value <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Refresh rate must be positive and finite.");
+
+        string text = value.ToString("R", CultureInfo.InvariantCulture);
+        int exponentIndex = text.IndexOf('E');
+        int exponent = exponentIndex < 0
+            ? 0
+            : int.Parse(text.AsSpan(exponentIndex + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        string significand = exponentIndex < 0 ? text : text[..exponentIndex];
+        int pointIndex = significand.IndexOf('.');
+        if (pointIndex >= 0)
+        {
+            exponent -= significand.Length - pointIndex - 1;
+            significand = significand.Remove(pointIndex, 1);
+        }
+
+        BigInteger digits = BigInteger.Parse(significand, NumberStyles.None, CultureInfo.InvariantCulture);
+        BigInteger scale = BigInteger.Pow(10, Math.Abs(exponent));
+        return exponent >= 0 ? (digits * scale, BigInteger.One) : (digits, scale);
     }
 
     private static TimingMetrics ResolveDmt(CalculationInput input)
@@ -454,7 +543,12 @@ internal static class DisplayTimingCalculator
         bool useFractionalRate = input.RefreshRateConvention == RefreshRateConvention.VideoOptimized;
         double nominalRate = requestedRate;
 
+        // An exact integer request is an ordinary rate, never a 1000/1001 fraction: 1000 Hz is
+        // 1000 Hz, not 1001 * 1000/1001. Only non-integer requests are inferred, which still
+        // recognises genuine fractions such as 60000/1001 and 1000000/1001. InputValidator
+        // applies the same precedence.
         if (input.RefreshRateConvention == RefreshRateConvention.Automatic &&
+            requestedRate != Math.Truncate(requestedRate) &&
             TryInferAnyIntegerVideoNominal(requestedRate, out double inferredRate))
         {
             nominalRate = inferredRate;
@@ -467,6 +561,14 @@ internal static class DisplayTimingCalculator
         return (checked((int)nominalRate), useFractionalRate);
     }
 
+    // Selects the smallest raster HT * VT, scanning rows by ascending VT and taking each row's
+    // smallest valid HT; an earlier row wins a tie. HT is valid when it is a multiple of the
+    // horizontal granularity g (a power of two), the clock rate * HT * VT is a whole multiple of
+    // the pixel-clock granularity, and the chunk rate rate * HT * VT / 2^v2(HT) =
+    // rate * VT * odd(HT) is within the maximum. With R = granularity / gcd(granularity, rate),
+    // the clock condition is need | HT for need = R / gcd(R, VT), so every valid HT is a multiple
+    // of lcm(g, need) and odd(HT) is a multiple of odd(need). Not every row therefore has a valid
+    // HT, and some rows have one only above int.MaxValue; neither precludes a later row.
     private static OvtTotals FindOvtTotals(
         int minimumHorizontalTotal,
         int minimumVerticalTotal,
@@ -477,52 +579,109 @@ internal static class DisplayTimingCalculator
         long maximumChunkRateHz)
     {
         int resolutionGranularity = pixelClockGranularityHz / GreatestCommonDivisor(pixelClockGranularityHz, verticalRate);
+        // odd(HT) >= 1, so a row with rate * VT above the maximum has no valid HT, nor does any
+        // later row. This also keeps VT and every product below within long and int range.
+        long maximumVerticalTotal = Math.Min(maximumChunkRateHz / verticalRate, int.MaxValue);
         long minimumRasterSize = long.MaxValue;
         int selectedHorizontalTotal = 0;
         int selectedVerticalTotal = 0;
 
-        for (long verticalTotal = minimumVerticalTotal; ; verticalTotal += verticalTotalGranularity)
+        for (long verticalTotal = minimumVerticalTotal;
+             verticalTotal <= maximumVerticalTotal;
+             verticalTotal += verticalTotalGranularity)
         {
             long initialRasterSize = checked((long)minimumHorizontalTotal * verticalTotal);
             if (minimumRasterSize != long.MaxValue && initialRasterSize > minimumRasterSize)
                 break;
 
-            for (long horizontalTotal = minimumHorizontalTotal; ; horizontalTotal += horizontalTotalGranularity)
+            // Exact integer form of rate * VT * odd(HT) <= maximum.
+            long maximumOddHorizontalFactor = maximumChunkRateHz / (verticalRate * verticalTotal);
+            long rowClockGranularity =
+                resolutionGranularity / GreatestCommonDivisor(resolutionGranularity, (int)verticalTotal);
+            long rowHorizontalStep =
+                horizontalTotalGranularity / GreatestCommonDivisor(horizontalTotalGranularity, (int)rowClockGranularity) *
+                rowClockGranularity;
+            // A candidate replaces the current one only if its raster is strictly smaller.
+            long maximumHorizontalTotal = minimumRasterSize == long.MaxValue
+                ? int.MaxValue
+                : Math.Min(int.MaxValue, (minimumRasterSize - 1) / verticalTotal);
+
+            long horizontalTotal = SmallestOvtHorizontalTotal(
+                minimumHorizontalTotal,
+                rowHorizontalStep,
+                maximumOddHorizontalFactor,
+                maximumHorizontalTotal);
+            if (horizontalTotal != 0)
             {
-                long rasterSize = checked(horizontalTotal * verticalTotal);
-                long chunkDivisor = GreatestPowerOfTwoDivisor(horizontalTotal);
-                bool isClockGranular = rasterSize % resolutionGranularity == 0;
-                bool isWithinChunkRate = verticalRate * (double)rasterSize / chunkDivisor <= maximumChunkRateHz;
-                if (isClockGranular && isWithinChunkRate)
-                {
-                    if (rasterSize < minimumRasterSize)
-                    {
-                        selectedHorizontalTotal = checked((int)horizontalTotal);
-                        selectedVerticalTotal = checked((int)verticalTotal);
-                        minimumRasterSize = rasterSize;
-                    }
-
-                    break;
-                }
-
-                if (horizontalTotal > int.MaxValue - horizontalTotalGranularity)
-                {
-                    throw new ArgumentOutOfRangeException(
-                        nameof(minimumHorizontalTotal),
-                        "CTA-861 OVT horizontal total cannot be represented by the timing model.");
-                }
+                selectedHorizontalTotal = checked((int)horizontalTotal);
+                selectedVerticalTotal = checked((int)verticalTotal);
+                minimumRasterSize = checked(horizontalTotal * verticalTotal);
+                continue;
             }
 
-            if (verticalTotal > int.MaxValue - verticalTotalGranularity)
+            // Later rows have a smaller or equal odd-factor allowance and add a clock condition,
+            // so their valid HTs are a subset of the multiples of g permitted here. If there are
+            // none up to int.MaxValue, no later row can supply a candidate either.
+            if (minimumRasterSize == long.MaxValue &&
+                SmallestOvtHorizontalTotal(
+                    minimumHorizontalTotal,
+                    horizontalTotalGranularity,
+                    maximumOddHorizontalFactor,
+                    int.MaxValue) == 0)
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(minimumVerticalTotal),
-                    "CTA-861 OVT vertical total cannot be represented by the timing model.");
+                break;
             }
+        }
+
+        if (minimumRasterSize == long.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(minimumVerticalTotal),
+                "CTA-861 OVT has no representable horizontal and vertical total within the maximum processing-chunk rate.");
         }
 
         long pixelClockHz = checked((long)verticalRate * minimumRasterSize);
         return new OvtTotals(selectedHorizontalTotal, selectedVerticalTotal, pixelClockHz);
+    }
+
+    // Returns the smallest HT with minimum <= HT <= maximum, step | HT, and odd(HT) <= maximumOddFactor,
+    // or 0 if there is none. Writing HT = step * m gives odd(HT) = odd(step) * odd(m), so the
+    // condition is odd(m) <= maximumOddFactor / odd(step) =: D. Every m is uniquely o * 2^j with o odd.
+    // For a fixed j, the smallest such m >= first uses the least odd o >= ceil(first / 2^j), and
+    // is valid only if o <= D. Once 2^j >= first, o = 1, and larger j only give larger m. The
+    // minimum over j is therefore exact, and the loop runs at most about 33 times. It returns
+    // the same HT as a linear scan from the minimum.
+    private static long SmallestOvtHorizontalTotal(
+        long minimumHorizontalTotal,
+        long step,
+        long maximumOddFactor,
+        long maximumHorizontalTotal)
+    {
+        long oddStep = step / GreatestPowerOfTwoDivisor(step);
+        if (oddStep > maximumOddFactor)
+            return 0;
+
+        long maximumOddMultiplier = maximumOddFactor / oddStep;
+        long firstMultiplier = (minimumHorizontalTotal + step - 1) / step;
+        long lastMultiplier = maximumHorizontalTotal / step;
+        long selectedMultiplier = 0;
+        for (long power = 1; power <= lastMultiplier; power *= 2)
+        {
+            // oddMultiplier * power < firstMultiplier + 2 * power, so it cannot overflow.
+            long oddMultiplier = ((firstMultiplier + power - 1) / power) | 1;
+            long multiplier = oddMultiplier * power;
+            if (oddMultiplier <= maximumOddMultiplier &&
+                multiplier <= lastMultiplier &&
+                (selectedMultiplier == 0 || multiplier < selectedMultiplier))
+            {
+                selectedMultiplier = multiplier;
+            }
+
+            if (power >= firstMultiplier)
+                break;
+        }
+
+        return selectedMultiplier * step;
     }
 
     private static bool TryInferAnyIntegerVideoNominal(double requestedRateHz, out double nominalRateHz)
@@ -630,7 +789,9 @@ internal static class DisplayTimingCalculator
         return NearlyEqual(expectedHz, candidate.Timing.VerticalFrequency.Hertz, RateMatchToleranceHz);
     }
 
-    private static (double BlankingFrameRateHz, double RefreshMultiplier) ResolveCvtRefreshRate(
+    // The pixel clock is ClockRateHz * HT * VT, times 1000/1001 when ApplyVideoFraction is set.
+    // Keeping that rate and the fraction separate lets the 1 kHz quantization stay exact.
+    private static (double BlankingFrameRateHz, double ClockRateHz, bool ApplyVideoFraction) ResolveCvtRefreshRate(
         RefreshRateConvention convention,
         double requestedFrameRateHz,
         CvtRevision revision)
@@ -638,16 +799,20 @@ internal static class DisplayTimingCalculator
         if (revision == CvtRevision.ReducedBlankingV2)
         {
             if (convention == RefreshRateConvention.VideoOptimized)
-                return (requestedFrameRateHz, VideoRateMultiplier);
+                return (requestedFrameRateHz, requestedFrameRateHz, true);
 
+            // An exact integer request is an ordinary rate, never a 1000/1001 fraction: 1001 Hz
+            // is 1001 Hz, not 1002 * 1000/1001 (1000.999...), which lies within the inference
+            // tolerance. Only non-integer requests are inferred, matching the OVT precedence.
             if (convention == RefreshRateConvention.Automatic &&
+                requestedFrameRateHz != Math.Truncate(requestedFrameRateHz) &&
                 TryInferVideoNominal(requestedFrameRateHz, out double nominalRateHz))
-                return (nominalRateHz, VideoRateMultiplier);
+                return (nominalRateHz, nominalRateHz, true);
         }
 
         return convention == RefreshRateConvention.VideoOptimized
-            ? (requestedFrameRateHz * VideoRateMultiplier, 1d)
-            : (requestedFrameRateHz, 1d);
+            ? (requestedFrameRateHz * VideoRateMultiplier, requestedFrameRateHz, true)
+            : (requestedFrameRateHz, requestedFrameRateHz, false);
     }
 
     private static bool TryInferVideoNominal(double requestedRateHz, out double nominalRateHz)

@@ -383,7 +383,7 @@ public sealed class InterfaceConfiguration
             [.. HdmiFrlModes(maximumFrlRate), .. HdmiTmdsModes(HdmiTmdsRate.MHz600)],
             HdmiFormats(supports420, deepColor),
             supportsDsc,
-            dscInputBitDepths: [8, 10, 12, 16]);
+            dscInputBitDepths: supportsDsc ? [8, 10, 12, 16] : null);
 
     /// <summary>
     /// Creates a TMDS-only HDMI profile containing every standard TMDS mode up to the specified maximum.

@@ -35,7 +35,7 @@
                 <GuidedLabel For="width" Text="Width" Description="@FieldGuidance.Width" />
             </div>
             <div class="control-with-unit geometry-dimension">
-                <InputNumber id="width" class="control" @bind-Value="Model.Width" @oninput="UpdateWidthAsync" min="1" inputmode="numeric" />
+                <RecoverableInputNumber TValue="int" @ref="_widthInput" id="width" class="control" @bind-Value="Model.Width" @oninput="UpdateWidthAsync" min="1" inputmode="numeric" />
                 <span class="unit-suffix" aria-label="pixels">px</span>
             </div>
             <ValidationMessage For="@(() => Model.Width)" />
@@ -73,9 +73,9 @@
                 </button>
             </div>
             <div class="ratio-control" role="group" aria-label="Aspect ratio">
-                <InputNumber id="aspect-ratio-width" aria-label="Horizontal aspect ratio" class="control" @bind-Value="Model.AspectRatioWidth" @oninput="UpdateAspectRatioWidthAsync" min="1" inputmode="numeric" />
+                <RecoverableInputNumber TValue="int" @ref="_aspectRatioWidthInput" id="aspect-ratio-width" aria-label="Horizontal aspect ratio" class="control" @bind-Value="Model.AspectRatioWidth" @oninput="UpdateAspectRatioWidthAsync" min="1" inputmode="numeric" />
                 <span aria-hidden="true">:</span>
-                <InputNumber id="aspect-ratio-height" aria-label="Vertical aspect ratio" class="control" @bind-Value="Model.AspectRatioHeight" @oninput="UpdateAspectRatioHeightAsync" min="1" inputmode="numeric" />
+                <RecoverableInputNumber TValue="int" @ref="_aspectRatioHeightInput" id="aspect-ratio-height" aria-label="Vertical aspect ratio" class="control" @bind-Value="Model.AspectRatioHeight" @oninput="UpdateAspectRatioHeightAsync" min="1" inputmode="numeric" />
             </div>
             <div class="ratio-validation">
                 <ValidationMessage For="@(() => Model.AspectRatioWidth)" />
@@ -88,7 +88,7 @@
                 <GuidedLabel For="height" Text="Height" Description="@FieldGuidance.Height" />
             </div>
             <div class="control-with-unit geometry-dimension">
-                <InputNumber id="height" class="control" @bind-Value="Model.Height" @oninput="UpdateHeightAsync" min="1" inputmode="numeric" />
+                <RecoverableInputNumber TValue="int" @ref="_heightInput" id="height" class="control" @bind-Value="Model.Height" @oninput="UpdateHeightAsync" min="1" inputmode="numeric" />
                 <span class="unit-suffix" aria-label="pixels">px</span>
             </div>
             <ValidationMessage For="@(() => Model.Height)" />
@@ -101,7 +101,7 @@
                 <GuidedLabel For="display-diagonal" Text="Display size" Description="@FieldGuidance.DisplayDiagonal" />
             </div>
             <div class="diagonal-control" role="group" aria-label="Display size">
-                <InputNumber id="display-diagonal" class="control" @bind-Value="Model.DisplayDiagonal" @oninput="UpdateDisplayDiagonalAsync" min="0.1" step="0.1" inputmode="decimal" />
+                <RecoverableInputNumber TValue="double" @ref="_displayDiagonalInput" id="display-diagonal" class="control" @bind-Value="Model.DisplayDiagonal" @oninput="UpdateDisplayDiagonalAsync" min="0.1" step="0.1" inputmode="decimal" />
                 <StyledSelect TValue="DisplayDiagonalUnit"
                               Id="display-diagonal-unit"
                               Class="diagonal-unit"
@@ -140,7 +140,7 @@
                 <GuidedLabel For="refresh-rate" Text="Refresh rate" Description="@FieldGuidance.RefreshRate" />
             </div>
             <div class="control-with-unit control-with-unit-compact basic-control-width">
-                <InputNumber id="refresh-rate" class="control" @bind-Value="Model.RefreshRateHertz" @oninput="UpdateRefreshRateAsync" min="0.001" step="0.001" inputmode="decimal" />
+                <RecoverableInputNumber TValue="double" @ref="_refreshRateInput" id="refresh-rate" class="control" @bind-Value="Model.RefreshRateHertz" @oninput="UpdateRefreshRateAsync" min="0.001" step="0.001" inputmode="decimal" />
                 <span class="unit-suffix" aria-label="hertz">Hz</span>
             </div>
             <ValidationMessage For="@(() => Model.RefreshRateHertz)" />
@@ -243,7 +243,7 @@
                     <div class="field-label">
                         <GuidedLabel For="standard-timing-id" Text="@(Model.Timing == TimingStandard.Dmt ? "DMT ID" : "CTA VIC")" Description="@FieldGuidance.StandardTimingId" />
                     </div>
-                    <InputNumber id="standard-timing-id" class="control control-fit-short" @bind-Value="Model.StandardTimingId" @oninput="UpdateStandardTimingIdAsync" min="1" inputmode="numeric" />
+                    <RecoverableInputNumber TValue="int?" @ref="_standardTimingIdInput" id="standard-timing-id" class="control control-fit-short" @bind-Value="Model.StandardTimingId" @oninput="UpdateStandardTimingIdAsync" min="1" inputmode="numeric" />
                     <small class="field-help">Leave empty only when the requested standard mode is unambiguous.</small>
                     <ValidationMessage For="@(() => Model.StandardTimingId)" />
                 </div>
@@ -256,7 +256,7 @@
                         <GuidedLabel For="rbv3-horizontal-blank" Text="Horizontal blank" Description="@FieldGuidance.RbV3HorizontalBlank" />
                     </div>
                     <div class="control-with-unit control-with-unit-compact">
-                        <InputNumber id="rbv3-horizontal-blank" class="control" @bind-Value="Model.RbV3HorizontalBlankPixels" @oninput="UpdateRbV3HorizontalBlankAsync" step="8" min="80" max="200" />
+                        <RecoverableInputNumber TValue="int" @ref="_rbV3HorizontalBlankInput" id="rbv3-horizontal-blank" class="control" @bind-Value="Model.RbV3HorizontalBlankPixels" @oninput="UpdateRbV3HorizontalBlankAsync" step="8" min="80" max="200" />
                         <span class="unit-suffix" aria-label="pixels">px</span>
                     </div>
                 </div>
@@ -265,7 +265,7 @@
                         <GuidedLabel For="rbv3-vertical-blank" Text="Minimum vertical blank" Description="@FieldGuidance.RbV3VerticalBlank" />
                     </div>
                     <div class="control-with-unit control-with-unit-compact">
-                        <InputNumber id="rbv3-vertical-blank" class="control" @bind-Value="Model.RbV3MinimumVerticalBlankMicroseconds" @oninput="UpdateRbV3VerticalBlankAsync" min="300" max="920" />
+                        <RecoverableInputNumber TValue="int" @ref="_rbV3VerticalBlankInput" id="rbv3-vertical-blank" class="control" @bind-Value="Model.RbV3MinimumVerticalBlankMicroseconds" @oninput="UpdateRbV3VerticalBlankAsync" min="300" max="920" />
                         <span class="unit-suffix" aria-label="microseconds">µs</span>
                     </div>
                 </div>
@@ -506,6 +506,15 @@
     private CalculatorFormModel? _editContextModel;
     private string? _pixelDensityError;
     private string _pixelDensityText = string.Empty;
+    private RecoverableInputNumber<int>? _widthInput;
+    private RecoverableInputNumber<int>? _heightInput;
+    private RecoverableInputNumber<int>? _aspectRatioWidthInput;
+    private RecoverableInputNumber<int>? _aspectRatioHeightInput;
+    private RecoverableInputNumber<double>? _displayDiagonalInput;
+    private RecoverableInputNumber<double>? _refreshRateInput;
+    private RecoverableInputNumber<int?>? _standardTimingIdInput;
+    private RecoverableInputNumber<int>? _rbV3HorizontalBlankInput;
+    private RecoverableInputNumber<int>? _rbV3VerticalBlankInput;
 
     [Parameter, EditorRequired]
     public CalculatorFormModel Model { get; set; } = null!;
@@ -569,10 +578,12 @@
 
         Model.Width = preset.Width;
         Model.Height = preset.Height;
+        AcceptAssignedValues(nameof(CalculatorFormModel.Width), nameof(CalculatorFormModel.Height));
         if (preset.AspectRatioWidth is > 0 && preset.AspectRatioHeight is > 0)
         {
             Model.AspectRatioWidth = preset.AspectRatioWidth.Value;
             Model.AspectRatioHeight = preset.AspectRatioHeight.Value;
+            AcceptAssignedValues(nameof(CalculatorFormModel.AspectRatioWidth), nameof(CalculatorFormModel.AspectRatioHeight));
         }
         else
         {
@@ -582,6 +593,7 @@
         if (preset.DisplayDiagonalInches is > 0d)
         {
             SetDisplayDiagonal(Length.FromInches(preset.DisplayDiagonalInches.Value));
+            AcceptAssignedValues(nameof(CalculatorFormModel.DisplayDiagonal));
         }
 
         RefreshPixelDensityText();
@@ -601,6 +613,7 @@
                     TryScaleDimension(value, Model.AspectRatioHeight, Model.AspectRatioWidth, out int height))
                 {
                     Model.Height = height;
+                    AcceptAssignedValues(nameof(CalculatorFormModel.Height));
                 }
             }
             else
@@ -628,6 +641,7 @@
                     TryScaleDimension(value, Model.AspectRatioWidth, Model.AspectRatioHeight, out int width))
                 {
                     Model.Width = width;
+                    AcceptAssignedValues(nameof(CalculatorFormModel.Width));
                 }
             }
             else
@@ -691,6 +705,7 @@
 
         Model.Width = width;
         Model.Height = height;
+        AcceptAssignedValues(nameof(CalculatorFormModel.Width), nameof(CalculatorFormModel.Height));
         MatchResolutionPreset();
         SetPixelDensityError(null);
         await RecalculateAsync();
@@ -756,6 +771,7 @@
         if (value > 0 && Model.AspectRatioHeight > 0 && TryScaleDimension(Model.Height, value, Model.AspectRatioHeight, out int width))
         {
             Model.Width = width;
+            AcceptAssignedValues(nameof(CalculatorFormModel.Width));
             MatchResolutionPreset();
             RefreshPixelDensityText();
         }
@@ -777,6 +793,7 @@
         if (value > 0 && Model.AspectRatioWidth > 0 && TryScaleDimension(Model.Width, value, Model.AspectRatioWidth, out int height))
         {
             Model.Height = height;
+            AcceptAssignedValues(nameof(CalculatorFormModel.Height));
             MatchResolutionPreset();
             RefreshPixelDensityText();
         }
@@ -882,23 +899,62 @@
         if (isValid)
         {
             _invalidInputFields.Remove(field);
+            ClearParsingError(field);
             return;
         }
 
         _invalidInputFields.Add(field);
     }
 
+    // The form itself wrote a valid value to these fields (preset, derived dimension or ratio, density
+    // resize). That value supersedes whatever the user left in them. Fields the form did not write keep
+    // their errors.
+    private void AcceptAssignedValues(params string[] fields)
+    {
+        foreach (string field in fields)
+        {
+            SetInputValidity(field, true);
+        }
+    }
+
+    // InputNumber keeps a rejected change (for example an emptied field) as a parse error that only its own
+    // later successful change would clear, and that change does not recalculate. This clears it as soon as the
+    // form accepts a value for the field, which is before RecalculateAsync validates.
+    private void ClearParsingError(string field)
+    {
+        switch (field)
+        {
+            case nameof(CalculatorFormModel.Width): _widthInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.Height): _heightInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.AspectRatioWidth): _aspectRatioWidthInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.AspectRatioHeight): _aspectRatioHeightInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.DisplayDiagonal): _displayDiagonalInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.RefreshRateHertz): _refreshRateInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.StandardTimingId): _standardTimingIdInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.RbV3HorizontalBlankPixels): _rbV3HorizontalBlankInput?.ClearParsingError(); break;
+            case nameof(CalculatorFormModel.RbV3MinimumVerticalBlankMicroseconds): _rbV3VerticalBlankInput?.ClearParsingError(); break;
+        }
+    }
+
     private void ClearInactiveInputErrors()
     {
         if (Model.Timing is not (TimingStandard.Dmt or TimingStandard.Cta861))
         {
-            _invalidInputFields.Remove(nameof(CalculatorFormModel.StandardTimingId));
+            SetInputValidity(nameof(CalculatorFormModel.StandardTimingId), true);
+
+            // The model's [Range] still validates the hidden ID, so an out-of-range value would block every
+            // calculation with no visible field to correct. ToCalculationInput ignores the ID here, so discard
+            // only an invalid value (as rejected text is discarded); a valid ID is kept for switching back.
+            if (Model.StandardTimingId is < 1)
+            {
+                Model.StandardTimingId = null;
+            }
         }
 
         if (Model.Timing != TimingStandard.CvtReducedBlankingV3)
         {
-            _invalidInputFields.Remove(nameof(CalculatorFormModel.RbV3HorizontalBlankPixels));
-            _invalidInputFields.Remove(nameof(CalculatorFormModel.RbV3MinimumVerticalBlankMicroseconds));
+            SetInputValidity(nameof(CalculatorFormModel.RbV3HorizontalBlankPixels), true);
+            SetInputValidity(nameof(CalculatorFormModel.RbV3MinimumVerticalBlankMicroseconds), true);
         }
     }
 
@@ -919,6 +975,7 @@
         int divisor = GreatestCommonDivisor(Model.Width, Model.Height);
         Model.AspectRatioWidth = Model.Width / divisor;
         Model.AspectRatioHeight = Model.Height / divisor;
+        AcceptAssignedValues(nameof(CalculatorFormModel.AspectRatioWidth), nameof(CalculatorFormModel.AspectRatioHeight));
     }
 
     private void MatchResolutionPreset() =>

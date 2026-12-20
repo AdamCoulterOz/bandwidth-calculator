@@ -1,0 +1,27 @@
+@typeparam TValue
+@inherits InputNumber<TValue>
+@{
+    base.BuildRenderTree(__builder);
+}
+
+@code {
+    /// <summary>
+    /// Discards text this input rejected on <c>change</c>, together with its framework parse error, so the
+    /// control shows its bound value again. InputBase keeps both in private state that only a later
+    /// successful <c>change</c> on this same input would clear, so the owning form calls this when it has
+    /// accepted a valid value for the field by other means (a valid <c>input</c> event, a preset or a
+    /// derived dimension). The call is synchronous, so the error has gone before the form validates.
+    /// It does nothing when the input is not holding rejected text.
+    /// </summary>
+    public void ClearParsingError()
+    {
+        // CurrentValueAsString returns the rejected text only while parsing has failed. The bound value
+        // always formats to text that parses back to itself, so re-assigning that text clears the parse
+        // state without raising ValueChanged.
+        string? boundText = FormatValueAsString(CurrentValue);
+        if (!string.Equals(CurrentValueAsString, boundText, StringComparison.Ordinal))
+        {
+            CurrentValueAsString = boundText;
+        }
+    }
+}
